@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hệ thống tư duy Content — WeUpBook</title>
+<style>
+  :root {
+    --bg: #f8f7f4;
+    --bg2: #f0efe9;
+    --bg3: #e8e6de;
+    --text: #1a1a18;
+    --text2: #5a5a56;
+    --text3: #9a9a94;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  @media(prefers-color-scheme:dark){
+    :root{
+      --bg:#1a1a18;--bg2:#242420;--bg3:#2e2e2a;
+      --text:#e8e6de;--text2:#9a9a94;--text3:#6a6a64;
+      --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.18);
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Georgia',serif;min-height:100vh;padding:24px 16px 48px;}
+  .wrap{max-width:720px;margin:0 auto;}
+  h1{font-size:20px;font-weight:400;color:var(--text);margin-bottom:4px;letter-spacing:-.02em;}
+  .sub{font-size:13px;color:var(--text3);margin-bottom:20px;}
+  .tab-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;}
+  .tab-btn{background:transparent;border:0.5px solid var(--border2);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:500;cursor:pointer;color:var(--text2);transition:all .15s;font-family:inherit;}
+  .tab-btn.on{background:var(--bg3);color:var(--text);border-color:var(--border2);}
+  .panel{display:none;}
+  .panel.on{display:block;}
+
+  /* layers */
+  .layer{border-radius:var(--radius);padding:12px 16px;margin-bottom:6px;border:0.5px solid transparent;cursor:pointer;transition:filter .15s;}
+  .layer:hover{filter:brightness(.97);}
+  .layer-head{display:flex;align-items:center;gap:10px;}
+  .layer-num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;}
+  .layer-title{font-size:13px;font-weight:600;letter-spacing:-.01em;}
+  .layer-body{display:none;margin-top:8px;margin-left:36px;font-size:12px;color:inherit;line-height:1.7;}
+  .layer-tags{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 0 36px;}
+  .tag{font-size:11px;padding:2px 8px;border-radius:4px;font-weight:500;}
+  .arrow-down{text-align:center;font-size:16px;color:var(--text3);margin:3px 0;}
+
+  .l0{background:#f0efe9;border-color:#d8d6cc;}.l0 .layer-num{background:#888780;color:#fff;}.l0 .layer-title{color:#2C2C2A;}.l0 .layer-body{color:#5F5E5A;}.l0 .tag{background:#D3D1C7;color:#2C2C2A;}
+  .l1{background:#faece7;border-color:#f5c4b3;}.l1 .layer-num{background:#D85A30;color:#fff;}.l1 .layer-title{color:#4A1B0C;}.l1 .layer-body{color:#993C1D;}.l1 .tag{background:#F5C4B3;color:#712B13;}
+  .bridge{background:#eeedfe;border:1.5px solid #cecbf6;}.bridge .layer-num{background:#534AB7;color:#fff;}.bridge .layer-title{color:#26215C;}.bridge .layer-body{color:#3C3489;}.bridge .tag{background:#CECBF6;color:#26215C;}
+  .l2{background:#e1f5ee;border-color:#9fe1cb;}.l2 .layer-num{background:#1D9E75;color:#fff;}.l2 .layer-title{color:#04342C;}.l2 .layer-body{color:#0F6E56;}.l2 .tag{background:#9FE1CB;color:#085041;}
+  .l3{background:#e6f1fb;border-color:#b5d4f4;}.l3 .layer-num{background:#185FA5;color:#fff;}.l3 .layer-title{color:#042C53;}.l3 .layer-body{color:#0C447C;}.l3 .tag{background:#B5D4F4;color:#0C447C;}
+
+  .output-box{background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--radius);padding:12px 16px;margin-top:4px;}
+  .output-title{font-size:13px;font-weight:600;color:var(--text);}
+  .output-sub{font-size:12px;color:var(--text3);margin-top:4px;margin-left:36px;}
+  .note-box{background:var(--bg2);border-radius:var(--radius);padding:10px 14px;margin-top:12px;font-size:12px;color:var(--text2);line-height:1.7;}
+  .note-box strong{color:var(--text);}
+
+  /* fill tool */
+  .fill-phase{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);margin:0 0 8px;}
+  .fill-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:10px;}
+  .fill-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;}
+  .field-label{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:3px;}
+  .field-hint{font-size:11px;color:var(--text3);margin-bottom:4px;font-style:italic;line-height:1.4;}
+  textarea{width:100%;background:var(--bg);border:0.5px solid var(--border2);border-radius:var(--radius-sm);padding:7px 9px;font-size:13px;color:var(--text);resize:none;font-family:inherit;line-height:1.5;}
+  textarea:focus{outline:none;border-color:#534AB7;}
+  .bridge-card{background:#eeedfe;border:1.5px solid #cecbf6;border-radius:var(--radius);padding:12px 14px;margin-bottom:10px;}
+  .bridge-phase{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:#534AB7;margin-bottom:6px;}
+  .bridge-card textarea{border-color:#cecbf6;background:#fff;}
+  .gen-btn{background:var(--text);color:var(--bg);border:none;border-radius:var(--radius-sm);padding:11px 20px;font-size:13px;font-weight:600;cursor:pointer;width:100%;transition:opacity .15s;font-family:inherit;letter-spacing:-.01em;margin-top:2px;}
+  .gen-btn:hover{opacity:.85;}
+  .gen-btn:disabled{opacity:.4;cursor:default;}
+  .loading-dots{display:inline-flex;gap:4px;align-items:center;}
+  .loading-dots span{width:6px;height:6px;border-radius:50%;background:var(--text3);animation:blink .9s infinite;}
+  .loading-dots span:nth-child(2){animation-delay:.2s;}
+  .loading-dots span:nth-child(3){animation-delay:.4s;}
+  @keyframes blink{0%,80%,100%{opacity:.2;}40%{opacity:1;}}
+  .idea-card{background:var(--bg);border:0.5px solid var(--border2);border-radius:var(--radius-sm);padding:11px 13px;margin-bottom:8px;}
+  .idea-concept{font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;display:inline-block;margin-bottom:5px;}
+  .idea-hook{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;line-height:1.5;}
+  .idea-why{font-size:12px;color:var(--text2);line-height:1.6;}
+  .ic1{background:#FAECE7;color:#993C1D;}.ic2{background:#E6F1FB;color:#185FA5;}.ic3{background:#E1F5EE;color:#0F6E56;}.ic4{background:#FBEAF0;color:#993556;}.ic5{background:#EEEDFE;color:#3C3489;}.ic6{background:#FAEEDA;color:#854F0B;}
+  .err{background:#fcebeb;border:0.5px solid #f09595;border-radius:var(--radius-sm);padding:9px 12px;font-size:12px;color:#A32D2D;margin-top:10px;}
+  .info{background:#e6f1fb;border:0.5px solid #b5d4f4;border-radius:var(--radius-sm);padding:9px 12px;font-size:12px;color:#185FA5;margin-top:10px;}
+  .reset-btn{background:transparent;border:0.5px solid var(--border2);border-radius:var(--radius-sm);padding:5px 12px;font-size:12px;color:var(--text2);cursor:pointer;font-family:inherit;}
+
+  /* rules */
+  .rule-card{background:var(--bg2);border-left:3px solid #534AB7;border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:10px 14px;margin-bottom:8px;font-size:12px;color:var(--text2);line-height:1.7;}
+  .rule-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px;}
+
+  @media(max-width:480px){
+    .fill-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Hệ thống tư duy Content</h1>
+  <p class="sub">Từ Insight → Chủ đề → Content → Hook · Không cần thương hiệu, cần hiểu khách hàng</p>
+
+  <div class="tab-row">
+    <button class="tab-btn on" onclick="sw('overview',this)">Bản đồ hệ thống</button>
+    <button class="tab-btn" onclick="sw('fill',this)">Công cụ điền tay</button>
+    <button class="tab-btn" onclick="sw('rules',this)">Nguyên tắc vàng</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <div id="p-overview" class="panel on">
+    <p style="font-size:12px;color:var(--text3);margin-bottom:12px;">Bấm từng lớp để xem chi tiết. Nhân viên đọc bản đồ này trước khi làm bất cứ điều gì.</p>
+
+    <div class="layer l0" onclick="td('d0')">
+      <div class="layer-head">
+        <div class="layer-num">0</div>
+        <div class="layer-title">Nền tảng — Sản phẩm + Đối tượng</div>
+      </div>
+      <div class="layer-body" id="d0">Xác định rõ: bán cái gì, cho ai, ở giai đoạn nào. Đây là context cố định — mọi lớp phía sau đều phải nhất quán với lớp này. Nếu lớp 0 mơ hồ, toàn bộ hệ thống sẽ lệch.</div>
+      <div class="layer-tags"><span class="tag">Sản phẩm cụ thể</span><span class="tag">Phân khúc đối tượng</span><span class="tag">Giai đoạn họ đang ở</span></div>
+    </div>
+    <div class="arrow-down">↓</div>
+
+    <div class="layer l1" onclick="td('d1')">
+      <div class="layer-head">
+        <div class="layer-num">1</div>
+        <div class="layer-title">Phase 1 — Insight khách hàng</div>
+      </div>
+      <div class="layer-body" id="d1">Đào sâu vào tâm lý: họ đang đau gì thật sự (không phải bề mặt), muốn gì thật sự (không phải họ nói), và lý do cụ thể khiến sản phẩm này giải quyết được. Insight cấp 3 mới dùng được để viết content.</div>
+      <div class="layer-tags"><span class="tag">Vấn đề thật (cấp 3)</span><span class="tag">Mong muốn sâu</span><span class="tag">Lý do mua</span><span class="tag">Từ khoá khách dùng</span></div>
+    </div>
+    <div class="arrow-down">↓</div>
+
+    <div class="layer bridge" onclick="td('db')">
+      <div class="layer-head">
+        <div class="layer-num">⬡</div>
+        <div class="layer-title">Bản lề — Chủ đề</div>
+      </div>
+      <div class="layer-body" id="db">Giao điểm của 3 thứ: Nỗi đau ∩ Giải pháp bạn có ∩ Lợi ích khách nhận được. Nhưng chưa đủ — Chủ đề mạnh phải tạo ra <strong>khoảng trống nhận thức</strong>: khách đọc xong biết mình đang thiếu gì và tin rằng phần tiếp theo sẽ lấp được khoảng trống đó. Đây là cái quyết định khách có xem tiếp body không.<br><br><em>Thông điệp kết thúc suy nghĩ — Chủ đề mở ra câu hỏi.</em></div>
+      <div class="layer-tags"><span class="tag">Nỗi đau ∩ Giải pháp ∩ Lợi ích</span><span class="tag">Khoảng trống nhận thức</span><span class="tag">Lý do xem tiếp</span></div>
+    </div>
+    <div class="arrow-down">↓</div>
+
+    <div class="layer l2" onclick="td('d2')">
+      <div class="layer-head">
+        <div class="layer-num">2</div>
+        <div class="layer-title">Phase 2 — Chiến lược Content</div>
+      </div>
+      <div class="layer-body" id="d2">Từ chủ đề đã có: chọn góc nhìn khách hàng được đặt vào (đóng vai / chứng kiến / đối chiếu), chọn concept phù hợp (tình huống, POV, so sánh, số liệu...), xác định cảm xúc muốn khơi. <strong>Concept chọn trước, hook viết sau — không được đảo.</strong></div>
+      <div class="layer-tags"><span class="tag">Góc nhìn / Nhân vật</span><span class="tag">Concept</span><span class="tag">Cảm xúc mục tiêu</span></div>
+    </div>
+    <div class="arrow-down">↓</div>
+
+    <div class="layer l3" onclick="td('d3')">
+      <div class="layer-head">
+        <div class="layer-num">3</div>
+        <div class="layer-title">Phase 3 — Thực thi Content (3 tầng)</div>
+      </div>
+      <div class="layer-body" id="d3">Framework 3 tầng: <strong>Hook (3s đầu, 50-60% hiệu quả)</strong> → Content trao giá trị (25-35%, khiến khách tin) → Offer (10-15%, giới thiệu sản phẩm + lợi ích, tự nhiên không lộ liễu). Hook phụ thuộc vào concept đã chọn ở lớp 2.</div>
+      <div class="layer-tags"><span class="tag">Hook 3s (50-60%)</span><span class="tag">Body trao giá trị (25-35%)</span><span class="tag">Offer (10-15%)</span></div>
+    </div>
+    <div class="arrow-down">↓</div>
+
+    <div class="output-box">
+      <div class="layer-head">
+        <div class="layer-num" style="background:#888780;color:#fff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;">✓</div>
+        <div class="output-title">Output — Kịch bản video / Ads hoàn chỉnh</div>
+      </div>
+      <div class="output-sub">Content đúng đối tượng · Đúng cảm xúc · Đúng thời điểm trong hành trình mua</div>
+    </div>
+
+    <div class="note-box">
+      <strong>Nguyên tắc tích lũy:</strong> Mỗi lớp bao gồm tất cả các lớp trước khi đưa vào prompt AI. Thiếu bất kỳ lớp nào → output sẽ generic, không chạm người thật.
+    </div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div id="p-fill" class="panel">
+    <div style="margin-bottom:14px;">
+      <div class="fill-phase">Lớp 0 — Nền tảng</div>
+      <div class="fill-card">
+        <div class="fill-grid">
+          <div><div class="field-label">Sản phẩm</div><div class="field-hint">Tên cụ thể</div><textarea id="f0a" rows="2" placeholder="VD: Sách 'Bộ form mẫu 3 lớp & 9 chỉ số khi đầu tư hợp tác làm ăn'"></textarea></div>
+          <div><div class="field-label">Đối tượng cụ thể</div><div class="field-hint">Ai? Đang ở giai đoạn nào?</div><textarea id="f0b" rows="2" placeholder="VD: Người có tiền, muốn hợp tác làm ăn, chưa có kinh nghiệm vận hành"></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <div class="fill-phase">Lớp 1 — Insight khách hàng</div>
+      <div class="fill-card">
+        <div class="fill-grid">
+          <div><div class="field-label">Vấn đề thật (cấp 3)</div><div class="field-hint">Nỗi lo sâu nhất — không phải bề mặt</div><textarea id="f1a" rows="2" placeholder="VD: Sợ đối tác bỏ ngang, sợ mất vốn mà không hiểu vì sao"></textarea></div>
+          <div><div class="field-label">Mong muốn thật</div><div class="field-hint">Nếu vấn đề biến mất, họ muốn điều gì?</div><textarea id="f1b" rows="2" placeholder="VD: Kiểm soát được tiền, biết mô hình có thực sự sống không"></textarea></div>
+          <div><div class="field-label">Lý do mua sản phẩm này</div><div class="field-hint">Giải quyết cụ thể điều gì?</div><textarea id="f1c" rows="2" placeholder="VD: Có ngay bộ form + 9 chỉ số để tự kiểm tra trước khi ký"></textarea></div>
+          <div><div class="field-label">Từ khoá khách hay dùng</div><div class="field-hint">Ngôn ngữ thật của họ</div><textarea id="f1d" rows="2" placeholder="VD: góp vốn, hòa vốn, đối tác, bỏ ngang, hợp đồng miệng"></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <div class="bridge-phase">⬡ Bản lề — Chủ đề (tự rút ra từ lớp 1)</div>
+      <div class="bridge-card">
+        <div class="field-label" style="font-size:12px;color:#3C3489;margin-bottom:3px;">Chủ đề = Nỗi đau ∩ Giải pháp ∩ Lợi ích + Khoảng trống nhận thức</div>
+        <div class="field-hint" style="color:#534AB7;margin-bottom:6px;">Câu này khiến khách tự hỏi: "Vậy cách đúng là gì?" → họ xem tiếp body</div>
+        <textarea id="fb" rows="2" placeholder="VD: 'Hầu hết người hợp tác thất bại không phải vì thiếu tiền — mà vì không có công cụ kiểm soát ngay từ đầu'"></textarea>
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <div class="fill-phase">Lớp 2 — Chiến lược Content</div>
+      <div class="fill-card">
+        <div class="fill-grid">
+          <div><div class="field-label">Góc nhìn / Nhân vật</div><div class="field-hint">Khách được đặt vào vị trí nào? Để trống = AI đề xuất</div><textarea id="f2a" rows="2" placeholder="VD: Đóng vai người góp vốn / Chứng kiến cảnh tranh chấp..."></textarea></div>
+          <div><div class="field-label">Cảm xúc muốn khơi</div><div class="field-hint">Lo sợ / Tò mò / Nhận ra mình / Bức xúc</div><textarea id="f2b" rows="2" placeholder="VD: Lo sợ mất vốn + Tò mò không biết mình đang thiếu gì"></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="gen-btn" id="gen-btn" onclick="go()">⚡ Tạo idea content từ toàn bộ hệ thống</button>
+    <div id="loading" style="display:none;text-align:center;padding:20px;">
+      <div class="loading-dots"><span></span><span></span><span></span></div>
+      <p style="font-size:12px;color:var(--text3);margin-top:8px;">Đang móc nối các lớp...</p>
+    </div>
+    <div id="err-wrap"></div>
+    <div id="out-wrap" style="display:none;margin-top:14px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <p style="font-size:13px;font-weight:600;color:var(--text);">Idea từ hệ thống của bạn</p>
+        <button class="reset-btn" onclick="document.getElementById('out-wrap').style.display='none'">Tạo lại</button>
+      </div>
+      <div id="ideas"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3 -->
+  <div id="p-rules" class="panel">
+    <p style="font-size:12px;color:var(--text3);margin-bottom:12px;">Những nguyên tắc không được phá vỡ — dù dùng AI hay không.</p>
+    <div class="rule-card"><div class="rule-title">1. Concept trước, hook sau — không bao giờ đảo</div>Hook phụ thuộc vào concept. Hook cho tình huống khác hook cho số liệu khác hook cho POV. Viết hook mà không chọn concept trước = viết chung chung, không có cá tính.</div>
+    <div class="rule-card"><div class="rule-title">2. Chủ đề phải tạo khoảng trống nhận thức</div>Chủ đề đúng = khách đọc xong muốn biết thêm. Thông điệp kết thúc suy nghĩ — Chủ đề mở ra câu hỏi.</div>
+    <div class="rule-card"><div class="rule-title">3. Insight cấp 3 mới dùng được — cấp 1 và 2 chỉ để hiểu</div>Cấp 1: "Muốn kiếm tiền." Cấp 2: "Muốn hợp tác làm ăn." Cấp 3: "Sợ bỏ vốn mà mất kiểm soát, không biết đối tác có đang báo cáo đúng không." Chỉ cấp 3 mới đủ cụ thể để viết hook chạm người thật.</div>
+    <div class="rule-card"><div class="rule-title">4. Mỗi lớp mang theo tất cả lớp trước khi dùng AI</div>Đưa cho AI chỉ một phần = AI sẽ lấp bằng assumption chung chung. Prompt phải có đủ: sản phẩm + đối tượng + vấn đề thật + chủ đề + concept.</div>
+    <div class="rule-card"><div class="rule-title">5. Hook 3s chiếm 50-60% hiệu quả — đây là nơi thắng thua</div>Content hay đến đâu cũng vô nghĩa nếu không ai dừng lại xem. Khi bí, thử đổi concept thay vì viết lại hook cùng concept cũ.</div>
+    <div class="rule-card"><div class="rule-title">6. Một đối tượng — một vấn đề — một chủ đề mỗi content</div>"Phụ huynh và học sinh đều có thể dùng" là content không thuyết phục được ai. Chia nhỏ, đi sâu.</div>
+  </div>
+</div>
+
+<script>
+const TAGS=['ic1','ic2','ic3','ic4','ic5','ic6'];
+function sw(name,btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  ['overview','fill','rules'].forEach(n=>document.getElementById('p-'+n).classList.toggle('on',n===name));
+}
+function td(id){
+  const el=document.getElementById(id);
+  el.style.display=el.style.display==='none'?'block':'none';
+}
+function g(id){return document.getElementById(id).value.trim();}
+
+async function go(){
+  const audience=g('f0b'),problem=g('f1a'),desire=g('f1b');
+  if(!audience||!problem||!desire){
+    document.getElementById('err-wrap').innerHTML='<div class="err">Cần điền ít nhất: Đối tượng, Vấn đề thật, Mong muốn thật.</div>';
+    return;
+  }
+  document.getElementById('err-wrap').innerHTML='';
+  document.getElementById('out-wrap').style.display='none';
+  document.getElementById('gen-btn').disabled=true;
+  document.getElementById('loading').style.display='block';
+
+  const product=g('f0a'),reason=g('f1c'),kw=g('f1d'),topic=g('fb'),angle=g('f2a'),emo=g('f2b');
+
+  const prompt=`Bạn là chuyên gia sáng tạo content bán sách tại Việt Nam, chuyên về performance content có tỉ lệ chuyển đổi cao.
+
+Hệ thống tư duy 4 lớp:
+LỚP 0: Sản phẩm: ${product||'(chưa điền)'} | Đối tượng: ${audience}
+LỚP 1: Vấn đề thật: ${problem} | Mong muốn thật: ${desire} | Lý do mua: ${reason||'(chưa điền)'} | Từ khoá: ${kw||'(chưa điền)'}
+BẢN LỀ CHỦ ĐỀ: ${topic||'(tự đề xuất từ insight trên)'}
+LỚP 2: Góc nhìn: ${angle||'(tự đề xuất)'} | Cảm xúc: ${emo||'(tự đề xuất)'}
+
+Tạo ĐÚNG 4 idea content khác nhau. Mỗi idea: concept rõ + hook cụ thể + lý do ngắn tại sao chạm đúng.
+Trả lời CHỈ JSON thuần, không markdown:
+[{"concept":"...","hook":"...","why":"..."},{"concept":"...","hook":"...","why":"..."},{"concept":"...","hook":"...","why":"..."},{"concept":"...","hook":"...","why":"..."}]`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1200,messages:[{role:'user',content:prompt}]})
+    });
+    if(!res.ok) throw new Error('API '+res.status);
+    const data=await res.json();
+    const raw=(data.content||[]).map(b=>b.text||'').join('').trim();
+    const match=raw.match(/\[[\s\S]*\]/);
+    if(!match) throw new Error('Không parse được JSON');
+    renderIdeas(JSON.parse(match[0]));
+  }catch(e){
+    document.getElementById('err-wrap').innerHTML='<div class="err">Lỗi: '+e.message+'</div>';
+  }finally{
+    document.getElementById('loading').style.display='none';
+    document.getElementById('gen-btn').disabled=false;
+  }
+}
+
+function renderIdeas(ideas){
+  document.getElementById('ideas').innerHTML=ideas.map((idea,i)=>`
+    <div class="idea-card">
+      <span class="idea-concept ${TAGS[i%TAGS.length]}">${idea.concept}</span>
+      <div class="idea-hook">"${idea.hook}"</div>
+      <div class="idea-why">→ ${idea.why}</div>
+    </div>`).join('');
+  document.getElementById('out-wrap').style.display='block';
+}
+</script>
+</body>
+</html>
